@@ -8,7 +8,13 @@ import java.io.Serializable;
 @Data
 @AllArgsConstructor
 public class StudentDTO implements Serializable {
+
     private String number;
     private String firstname;
-    private String lastName;
+    private String lastname;
+    private String email;
+    private String major;
+    private String level;
+    private String pictureLink;
+
 }

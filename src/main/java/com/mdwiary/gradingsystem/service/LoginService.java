@@ -1,29 +1,22 @@
 package com.mdwiary.gradingsystem.service;
 
-import com.mdwiary.gradingsystem.config.AppConfig;
+import at.favre.lib.crypto.bcrypt.BCrypt;
 import com.mdwiary.gradingsystem.domain.Student;
-import com.mdwiary.gradingsystem.repository.StudentsDAO;
+import com.mdwiary.gradingsystem.repository.StudentRepository;
+import lombok.RequiredArgsConstructor;
 
-import java.sql.SQLException;
 import java.util.Optional;
 
+@RequiredArgsConstructor
 public class LoginService {
 
-    private final StudentsDAO studentsDAO;
+    private final StudentRepository studentRepository;
 
-    public LoginService() {
-        try {
-            this.studentsDAO = new StudentsDAO(AppConfig.getMySqlDataSource());
-        } catch (SQLException e) {
-            throw new RuntimeException(e.getMessage());
-        }
-    }
-
-    public boolean authenticate(String id, String password) {
-        Optional<Student> studentOptional = studentsDAO.findById(id);
+    public boolean authenticate(String number, String password) {
+        Optional<Student> studentOptional = studentRepository.findByNumber(number);
         if (studentOptional.isPresent()) {
             Student student = studentOptional.get();
-            return student.getPassword().equals(password);
+            return BCrypt.verifyer().verify(password.toCharArray(), student.getPassword()).verified;
         }
         return false;
     }

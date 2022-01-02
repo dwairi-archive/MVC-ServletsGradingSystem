@@ -1,8 +1,11 @@
 package com.mdwiary.gradingsystem.controller;
 
+import com.mdwiary.gradingsystem.config.AppConfig;
 import com.mdwiary.gradingsystem.dto.StudentDTO;
+import com.mdwiary.gradingsystem.mapper.StudentMapper;
 import com.mdwiary.gradingsystem.service.LoginService;
 import com.mdwiary.gradingsystem.service.StudentService;
+import lombok.RequiredArgsConstructor;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -14,12 +17,13 @@ import java.io.IOException;
 @WebServlet("/login")
 public class LoginController extends HttpServlet {
 
-    private final LoginService loginService;
-    private final StudentService studentService;
+    private LoginService loginService;
+    private StudentService studentService;
 
-    public LoginController() {
-        this.loginService = new LoginService();
-        this.studentService = new StudentService();
+    @Override
+    public void init() {
+        this.loginService = AppConfig.loginService();
+        this.studentService = AppConfig.studentService();
     }
 
     @Override
@@ -27,10 +31,9 @@ public class LoginController extends HttpServlet {
         String number = req.getParameter("stdName");
         String password = req.getParameter("stdPass");
         if (loginService.authenticate(number, password)) {
-            StudentDTO student = studentService.findById(number);
+            StudentDTO student = StudentMapper.INSTANCE.toStudentDTO(studentService.findByNumber(number));
             req.getSession().setAttribute("student", student);
             resp.sendRedirect(req.getContextPath() + "/home");
-            //req.getRequestDispatcher("/WEB-INF/view/home.jsp").forward(req, resp);
         } else {
             req.setAttribute("error", "Invalid Credentials");
             req.getRequestDispatcher("/WEB-INF/view/login.jsp").forward(req, resp);

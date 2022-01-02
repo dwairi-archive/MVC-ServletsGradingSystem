@@ -1,26 +1,15 @@
 package com.mdwiary.gradingsystem.service;
 
-import com.mdwiary.gradingsystem.config.AppConfig;
-import com.mdwiary.gradingsystem.dto.StudentDTO;
-import com.mdwiary.gradingsystem.mapper.StudentMapper;
-import com.mdwiary.gradingsystem.repository.StudentsDAO;
+import com.mdwiary.gradingsystem.domain.Student;
+import com.mdwiary.gradingsystem.repository.StudentRepository;
+import lombok.RequiredArgsConstructor;
 
-import java.sql.SQLException;
-import java.util.Objects;
-
+@RequiredArgsConstructor
 public class StudentService {
 
-    private final StudentsDAO studentsDAO;
+    private final StudentRepository studentRepository;
 
-    public StudentService() {
-        try {
-            this.studentsDAO = new StudentsDAO(AppConfig.getMySqlDataSource());
-        } catch (SQLException e) {
-            throw new RuntimeException(e.getMessage());
-        }
-    }
-
-    public StudentDTO findById(String id) {
-        return StudentMapper.toStudentDTO(Objects.requireNonNull(studentsDAO.findById(id).orElse(null)));
+    public Student findByNumber(String studentNumber) {
+        return studentRepository.findByNumber(studentNumber).orElseThrow(() -> new RuntimeException("Student not found"));
     }
 }

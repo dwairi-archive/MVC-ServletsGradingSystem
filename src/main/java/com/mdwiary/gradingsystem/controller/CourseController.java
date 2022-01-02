@@ -1,7 +1,8 @@
 package com.mdwiary.gradingsystem.controller;
 
-import com.mdwiary.gradingsystem.dto.CourseStatisticsDTO;
-import com.mdwiary.gradingsystem.service.StudentCourseService;
+import com.mdwiary.gradingsystem.config.AppConfig;
+import com.mdwiary.gradingsystem.dto.CourseSummaryDTO;
+import com.mdwiary.gradingsystem.service.CourseRegistrationService;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -9,32 +10,32 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.sql.SQLException;
 
 @WebServlet("/course")
 public class CourseController extends HttpServlet {
 
-    private final StudentCourseService studentCourseService;
+    private CourseRegistrationService courseRegistrationService;
 
-    public CourseController() {
-        this.studentCourseService = new StudentCourseService();
+    @Override
+    public void init() {
+        this.courseRegistrationService = AppConfig.courseRegistrationService();
     }
 
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException, ServletException {
         String courseNumber = req.getParameter("id");
+
         if (courseNumber == null) {
             resp.sendRedirect(req.getContextPath() + "/home");
             return;
         }
-        try {
-            CourseStatisticsDTO courseSt = studentCourseService.getCourseStatistics(courseNumber);
-            if (courseSt != null) {
-                req.setAttribute("courseSt", courseSt);
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
+
+        CourseSummaryDTO courseSummary = courseRegistrationService.findCourseSummary(courseNumber);
+
+        if (courseSummary != null) {
+            req.setAttribute("courseSummary", courseSummary);
         }
+
         req.getRequestDispatcher("WEB-INF/view/course.jsp").forward(req, resp);
     }
 }
